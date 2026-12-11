@@ -1,31 +1,8 @@
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-  width: 100%;
-  min-height: 100%;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 72px;
-}
-
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-  background: #050508;
-  color: #f0f0f5;
-  line-height: 1.5;
-}
-
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, figure, dl, dd { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { min-width: 280px; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; }
+a { color: inherit; }
+[hidden] { display: none !important; }
