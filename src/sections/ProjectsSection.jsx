@@ -1,224 +1,67 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { SectionHeader } from '../components/SectionHeader';
-import { projects, featuredProject } from '../data/portfolio';
+import { projects } from '../data/portfolio';
 
-function FeaturedProjectCard({ project }) {
-  return (
-    <motion.div
-      className="featured-card"
-      data-project-id={project.id}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <div className="featured-card__preview">
-        <div className="browser-frame">
-          <div className="browser-frame__toolbar">
-            <div className="browser-frame__dots">
-              <span className="browser-frame__dot browser-frame__dot--red" />
-              <span className="browser-frame__dot browser-frame__dot--yellow" />
-              <span className="browser-frame__dot browser-frame__dot--green" />
-            </div>
-            <span className="browser-frame__url">{project.browserUrl}</span>
-          </div>
-          <div className="browser-frame__screen">
-            <img src={project.image} alt={project.title} loading="lazy" onError={(e) => { e.target.style.display = 'none'; }} />
-            <div className="browser-frame__overlay">
-              <div className="browser-frame__badge">
-                {project.title} — Full-Stack SaaS
-              </div>
-              <div className="browser-frame__stats">
-                {project.impact.map((item) => (
-                  <div key={item.label} className="browser-frame__stat">
-                    <span className="browser-frame__stat-value">{item.value}</span>
-                    <span className="browser-frame__stat-label">{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+const previewSizes = {
+  'ai-spend-audit': [1600, 1032],
+  'mall-of-america': [1600, 903],
+  'nectar-nest': [1600, 906],
+  'leadflow-pro': [1600, 633],
+  'customer-churn': [1600, 800],
+};
 
-      <div className="featured-card__content">
-        <span className="featured-card__label">Featured Project</span>
-        <h3 className="featured-card__title">{project.title}</h3>
-
-        <p className="featured-card__desc">
-          {project.tagline}
-        </p>
-
-        <div className="featured-card__impact">
-          {project.impact.map((item) => (
-            <div key={item.label} className="featured-card__impact-stat">
-              <span className="featured-card__impact-value">{item.value}</span>
-              <span className="featured-card__impact-label">{item.label}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="featured-card__tags">
-          {project.techStack.map((t) => (
-            <span key={t} className="featured-card__tag">{t}</span>
-          ))}
-        </div>
-
-        <div className="featured-card__actions">
-          <a
-            href={project.demoLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn--primary btn--sm"
-          >
-            Live Demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="12" height="12"><path d="M7 17L17 7M7 7h10v10"/></svg>
-          </a>
-          <a
-            href={project.githubLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn--ghost btn--sm"
-          >
-            GitHub
-          </a>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-const churnStats = [
-  { value: '87%', label: 'Accuracy' },
-  { value: '0.91', label: 'ROC AUC' },
-  { value: 'DT + LR', label: 'Models' },
-];
-
-function ProjectCard({ project, index }) {
-  const isChurn = project.id === 7;
+function Project({ project }) {
+  const [width, height] = previewSizes[project.image];
+  const imagePath = `/projects/${project.image}`;
 
   return (
-    <motion.div
-      className={`project-card${isChurn ? ' project-card--churn' : ''}`}
-      data-project-id={project.id}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <div className="project-card__image">
-        {isChurn ? (
-          <div className="project-card__churn-stats">
-            {churnStats.map((s) => (
-              <div key={s.label} className="project-card__churn-stat">
-                <span className="project-card__churn-value">{s.value}</span>
-                <span className="project-card__churn-label">{s.label}</span>
-              </div>
-            ))}
-          </div>
-        ) : project.image ? (
-          <img src={project.image} alt={project.title} loading="lazy" onError={(e) => { e.target.style.display = 'none'; }} />
-        ) : (
-          <div className="project-card__image-placeholder">{project.title[0]}</div>
-        )}
-        <span className="project-card__category">{project.category}</span>
+    <article className="project" data-project-id={project.id}>
+      <div className="project-media">
+        <img
+          src={`${imagePath}-800.webp`}
+          srcSet={`${imagePath}-800.webp 800w, ${imagePath}-1600.webp 1600w`}
+          sizes="(max-width: 800px) 92vw, 57vw"
+          width={width}
+          height={height}
+          alt={`${project.title} project preview`}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
-
-      <div className="project-card__body">
-        <div className="project-card__header">
-          <h3 className="project-card__title">{project.title}</h3>
-          <span className="project-card__meta">{project.timeline}</span>
-        </div>
-
-        <div className="project-card__story">
-          <div className="project-card__story-block">
-            <span className="project-card__story-label">Problem</span>
-            <p className="project-card__story-text project-card__story-text--clamp3">{project.problem}</p>
-          </div>
-          <div className="project-card__story-block">
-            <span className="project-card__story-label">Solution</span>
-            <p className="project-card__story-text project-card__story-text--clamp3">{project.solution}</p>
-          </div>
-          <div className="project-card__story-block">
-            <span className="project-card__story-label">Impact</span>
-            <span className="project-card__impact-badge">{project.impact.split('.')[0]}.</span>
-          </div>
-        </div>
-
-        <div className="project-card__tech">
-          {project.techStack.slice(0, 5).map((t) => (
-            <span key={t} className="project-card__tech-tag">{t}</span>
-          ))}
-        </div>
-
-        <div className="project-card__actions">
+      <div className="project-copy">
+        <p className="eyebrow">{project.category}</p>
+        <h3>{project.title}</h3>
+        <p className="project-story">{project.story}</p>
+        {project.implementation && <p>{project.implementation}</p>}
+        {project.techStack.length > 0 && <p className="project-stack">{project.techStack.join(', ')}</p>}
+        <div className="actions">
           {project.demoLink && (
-            <a href={project.demoLink} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--xs">
-              Live
-            </a>
+            <a className="text-link" href={project.demoLink} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} live demo`}>Live demo <span aria-hidden="true">↗</span></a>
           )}
-          <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="btn btn--secondary btn--xs">
-            GitHub
-          </a>
+          <a className="text-link" href={project.githubLink} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} on GitHub`}>GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-    </motion.div>
+    </article>
   );
 }
 
 export function ProjectsSection() {
-  const [showAll, setShowAll] = useState(false);
-  const rest = projects.slice(1);
-  const main = rest.slice(0, 2);
-  const hidden = rest.slice(2);
+  const [expanded, setExpanded] = useState(false);
 
   return (
-    <section className="projects" id="projects">
+    <section id="projects" className="section work" tabIndex={-1} aria-labelledby="projects-title">
       <div className="container">
-        <SectionHeader
-          label="Projects"
-          title="What I've built."
-          subtitle="Each project ships with measurable impact — from performance gains to business outcomes."
-        />
-
-        <div className="projects-featured">
-          <FeaturedProjectCard project={featuredProject} />
+        <h2 id="projects-title">Selected work</h2>
+        <div className="project-list">
+          {projects.slice(0, 4).map((project) => <Project key={project.id} project={project} />)}
         </div>
-
-        <div className="projects-grid">
-          {main.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i + 1} />
-          ))}
-        </div>
-
-        <AnimatePresence>
-          {showAll && (
-            <motion.div
-              className="projects-grid"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              style={{ overflow: 'hidden', marginTop: 16 }}
-            >
-              {hidden.map((project, i) => (
-                <ProjectCard key={project.id} project={project} index={main.length + i + 1} />
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {hidden.length > 0 && (
-          <div className="projects-show-all">
-            <button
-              className="btn btn--outline"
-              onClick={() => setShowAll((prev) => !prev)}
-              aria-expanded={showAll}
-            >
-              {showAll ? 'Show Less' : `View All ${projects.length} Projects`}
-            </button>
+        <div className="extra-projects">
+          <button type="button" className="button button-outline" aria-expanded={expanded} aria-controls="more-projects" onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Show fewer projects' : 'View all projects'} <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+          </button>
+          <div id="more-projects" hidden={!expanded}>
+            {expanded && projects.slice(4).map((project) => <Project key={project.id} project={project} />)}
           </div>
-        )}
+        </div>
       </div>
     </section>
   );

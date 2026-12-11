@@ -1,44 +1,11 @@
-import { motion } from 'framer-motion';
-import { SectionHeader } from '../components/SectionHeader';
-import { aboutContent } from '../data/portfolio';
-
 export function AboutSection() {
   return (
-    <section className="about" id="about">
-      <div className="container">
-        <SectionHeader
-          label="About"
-          title="What I do."
-          subtitle="Building across the full stack — frontend, backend, databases, and production infrastructure."
-        />
-
-        <div className="about-layout">
-          <motion.div
-            className="about-text"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {aboutContent.paragraphs.map((p, i) => (
-              <p key={i} className="about-paragraph">{p}</p>
-            ))}
-          </motion.div>
-
-          <motion.div
-            className="about-capabilities"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {aboutContent.capabilities.map((cap) => (
-              <div key={cap.label} className="about-cap">
-                <span className="about-cap__label">{cap.label}</span>
-                <span className="about-cap__items">{cap.items}</span>
-              </div>
-            ))}
-          </motion.div>
+    <section id="about" className="section about" tabIndex={-1} aria-labelledby="about-title">
+      <div className="container split-layout">
+        <h2 id="about-title">About</h2>
+        <div className="about-copy">
+          <p>I’m a full stack developer based in Greater Noida. At SDLC Corp, I’ve worked on e-commerce and CRM applications, turning Figma designs into responsive interfaces and integrating the APIs behind them.</p>
+          <p>My work covers state management, authentication, role-based access, and application performance. Before working as a developer, I analyzed customer churn and built dashboards at Stanza Living.</p>
         </div>
       </div>
     </section>
