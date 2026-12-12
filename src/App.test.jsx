@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from './App';
@@ -84,6 +84,10 @@ test('answers a suggested question with a source when the AI endpoint is unavail
 
   await user.type(screen.getByRole('textbox', { name: 'Ask about Rajat' }), 'What is his salary?{Enter}');
   expect(await within(conversation).findByText(/couldn’t find an answer/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'New chat' }));
+  expect(screen.queryByRole('log', { name: 'Conversation' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Programming languages' })).toBeVisible();
+  expect(screen.getByRole('textbox', { name: 'Ask about Rajat' })).toHaveFocus();
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
 });
 
@@ -96,6 +100,15 @@ test('updates the live demo and source links when a featured project is selected
 
   expect(carousel.getByRole('link', { name: 'NectarNest', exact: true })).toHaveAttribute('href', projects[2].demoLink);
   expect(carousel.getByRole('link', { name: 'View NectarNest source code' })).toHaveAttribute('href', projects[2].githubLink);
+
+  await user.click(carousel.getByRole('button', { name: 'DineFlow' }));
+
+  expect(carousel.getByRole('link', { name: 'DineFlow', exact: true })).toHaveAttribute('href', '#dineflow-title');
+  expect(carousel.getByRole('link', { name: 'DineFlow', exact: true }).closest('.carousel-caption')).toHaveTextContent('Currently building');
+
+  await user.click(carousel.getByRole('button', { name: 'Next project' }));
+
+  expect(carousel.getByRole('link', { name: 'AI Resume Optimizer', exact: true })).toBeVisible();
 });
 
 test('connects an explored skill to its portfolio project', async () => {
@@ -110,51 +123,29 @@ test('connects an explored skill to its portfolio project', async () => {
   expect(screen.getByRole('heading', { name: 'LeadFlow Pro' }).closest('article')).toHaveAttribute('id', 'leadflow-pro');
 });
 
-test('submits a freelance inquiry without including chat history', async () => {
-  vi.stubEnv('VITE_EMAILJS_SERVICE_ID', 'service_test');
-  vi.stubEnv('VITE_EMAILJS_TEMPLATE_ID', 'template_test');
-  vi.stubEnv('VITE_EMAILJS_PUBLIC_KEY', 'test-public-key');
-  const send = vi.fn().mockResolvedValue({ ok: true });
-  vi.stubGlobal('fetch', send);
-  const user = userEvent.setup();
+test('provides contact links without a message form', () => {
   render(<ProfileMessage />);
+  const contact = within(screen.getByRole('group', { name: 'Social messaging' }));
 
-  await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Sample Recruiter');
-  await user.type(screen.getByRole('textbox', { name: 'Reply email' }), 'recruiter@example.com');
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Topic' }), 'Freelance project');
-  await user.type(screen.getByRole('textbox', { name: 'Message' }), 'I have a frontend project to discuss.');
-  await user.click(screen.getByRole('button', { name: 'Send to Rajat' }));
-
-  expect(await screen.findByText(/Message submitted/)).toBeVisible();
-  const [[url, request]] = send.mock.calls;
-  expect(url).toBe('https://api.emailjs.com/api/v1.0/email/send');
-  expect(JSON.parse(request.body).template_params).toMatchObject({
-    reply_to: 'recruiter@example.com',
-    subject: 'Portfolio inquiry — Freelance project',
-    message: 'I have a frontend project to discuss.\n\nFrom: Sample Recruiter\nReply to: recruiter@example.com',
-  });
+  expect(contact.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', `https://wa.me/${personalInfo.phone.replace(/\D/g, '')}`);
+  expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', personalInfo.linkedin);
+  expect(contact.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', personalInfo.instagram);
+  expect(contact.getByRole('link', { name: 'Email' })).toHaveAttribute('href', `mailto:${personalInfo.email}`);
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 });
 
-test('submits through FormSubmit when EmailJS uses placeholders and keeps Email separate', async () => {
-  vi.stubEnv('VITE_EMAILJS_SERVICE_ID', 'your_service_id');
-  vi.stubEnv('VITE_EMAILJS_TEMPLATE_ID', 'your_template_id');
-  vi.stubEnv('VITE_EMAILJS_PUBLIC_KEY', 'your_public_key');
-  const send = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: 'true' }) });
-  vi.stubGlobal('fetch', send);
-  const user = userEvent.setup();
-  render(<ProfileMessage />);
+test('updates the About experience duration at the two-year anniversary in India', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date('2026-12-31T18:29:30Z'));
+    render(<App />);
+    const about = within(screen.getByRole('region', { name: 'About me' }));
+    expect(about.getByText('1 year 11 months')).toBeVisible();
 
-  expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', `mailto:${personalInfo.email}`);
-  await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Sample Recruiter');
-  await user.type(screen.getByRole('textbox', { name: 'Reply email' }), 'recruiter@example.com');
-  await user.type(screen.getByRole('textbox', { name: 'Message' }), 'I have a role to discuss.');
-  await user.click(screen.getByRole('button', { name: 'Send to Rajat' }));
+    act(() => vi.advanceTimersByTime(60_000));
 
-  expect(await screen.findByText(/Message submitted/)).toBeVisible();
-  const [[url, request]] = send.mock.calls;
-  expect(url).toBe(`https://formsubmit.co/ajax/${personalInfo.email}`);
-  expect(JSON.parse(request.body)).toMatchObject({
-    email: 'recruiter@example.com',
-    message: 'I have a role to discuss.',
-  });
+    expect(about.getByText('2 years')).toBeVisible();
+  } finally {
+    vi.useRealTimers();
+  }
 });

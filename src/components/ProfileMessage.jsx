@@ -1,75 +1,6 @@
-import { useState } from 'react';
 import { personalInfo } from '../data/portfolio';
 
 export function ProfileMessage({ hidden }) {
-  const service = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-  const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-  const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-  const useEmailJS = [service, template, publicKey].every((value) => value?.trim() && !/^your[_-]/i.test(value.trim()));
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('Job opportunity');
-  const [message, setMessage] = useState('');
-  const [state, setState] = useState('ready');
-
-  async function send(event) {
-    event.preventDefault();
-    if (state === 'sending' || !name.trim() || !message.trim()) return;
-
-    const sender = name.trim();
-    const replyTo = email.trim();
-    const note = message.trim();
-    const subject = `Portfolio inquiry — ${topic}`;
-    const body = useEmailJS ? {
-      service_id: service,
-      template_id: template,
-      user_id: publicKey,
-      template_params: {
-        name: sender,
-        from_name: sender,
-        email: replyTo,
-        from_email: replyTo,
-        reply_to: replyTo,
-        title: subject,
-        subject,
-        message: `${note}\n\nFrom: ${sender}\nReply to: ${replyTo}`,
-      },
-    } : {
-      name: sender,
-      email: replyTo,
-      topic,
-      message: note,
-      _subject: subject,
-      _honey: new FormData(event.currentTarget).get('_honey'),
-    };
-    const endpoint = useEmailJS
-      ? 'https://api.emailjs.com/api/v1.0/email/send'
-      : `https://formsubmit.co/ajax/${personalInfo.email}`;
-
-    setState('sending');
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        signal: AbortSignal.timeout(10000),
-        body: JSON.stringify(body),
-      });
-      if (!response.ok) throw new Error('Message delivery failed');
-      if (!useEmailJS) {
-        const result = await response.json();
-        if (/activat|confirm/i.test(result?.message ?? '') && ![true, 'true'].includes(result?.success)) {
-          setState('activation');
-          return;
-        }
-        if (![true, 'true'].includes(result?.success)) throw new Error('Message delivery failed');
-      }
-      setMessage('');
-      setState('sent');
-    } catch {
-      setState('failed');
-    }
-  }
-
   return (
     <div className="profile-message" hidden={hidden}>
       <div className="profile-message-socials" role="group" aria-label="Social messaging">
@@ -106,32 +37,6 @@ export function ProfileMessage({ hidden }) {
           Email
         </a>
       </div>
-      <form className="profile-message-form" onSubmit={send}>
-
-        <input type="text" name="_honey" hidden autoComplete="off" tabIndex={-1} />
-        <div className="profile-message-fields">
-          <label>Name<input type="text" autoComplete="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} /></label>
-          <label>Reply email<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-        </div>
-        <label>Topic
-          <select value={topic} onChange={(event) => setTopic(event.target.value)}>
-            <option>Job opportunity</option>
-            <option>Freelance project</option>
-            <option>Something else</option>
-          </select>
-        </label>
-        <label>Message<textarea rows={2} required maxLength={1500} value={message} onChange={(event) => setMessage(event.target.value)} /></label>
-        <div className="profile-message-actions">
-          <button className="button button-primary" type="submit" disabled={state === 'sending' || !name.trim() || !message.trim()}>
-            {state === 'sending' ? 'Sending…' : 'Send to Rajat'}
-          </button>
-        </div>
-        <p role="status">
-          {state === 'sent' && 'Message submitted. Rajat can reply to the email you entered.'}
-          {state === 'activation' && 'The form is awaiting inbox activation. Your message is still here.'}
-          {state === 'failed' && 'Submission could not be confirmed. Your message is still here. Try again or use the Email link.'}
-        </p>
-      </form>
     </div>
   );
 }
