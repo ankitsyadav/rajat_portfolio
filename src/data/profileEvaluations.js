@@ -1,6 +1,19 @@
 import { findProfileAnswer } from './profileKnowledge.js';
 
 const cases = [
+  { group: 'Evidence', question: 'okay can you also show me the evidence of his skills?', sources: ['project-1', 'project-2', 'project-3', 'job-1'], check: /AI Spend Audit.*LeadFlow Pro.*NectarNest.*Stanza Living/ },
+  { group: 'Evidence', question: 'Rajat ke skills ka proof dikhao', sources: ['project-1', 'project-2', 'project-3', 'job-1'], check: /practical example/ },
+  { group: 'Career', question: 'Tell me about Rajat’s career journey', sources: ['journey', 'education', 'job-1', 'job-0', 'applied-ai'], check: /Galgotias University.*Stanza Living.*SDLC Corp.*AI Spend Audit/ },
+  { group: 'Hindi', question: 'रजत के कौशल के उदाहरण बताओ', sources: ['project-1', 'project-2', 'project-3', 'job-1'], check: /उदाहरण[\s\S]*LeadFlow Pro/ },
+  { group: 'Hindi', question: 'रजत के बारे में बताओ', sources: ['journey', 'education', 'job-1', 'job-0', 'applied-ai'], check: /रजत.*Galgotias University.*SDLC Corp/ },
+  { group: 'Hindi', question: 'रजत ने Python कहाँ इस्तेमाल की?', sources: ['project-2'], check: /रजत.*LeadFlow Pro.*Python/ },
+  { group: 'Greeting', question: 'Hi!', sources: [], check: /^Hi!.*portfolio assistant/ },
+  { group: 'Greeting', question: 'Namaste, Rajat ke baare mein btao', sources: ['profile'], check: /^Namaste!.*Rajat Yadav/ },
+  { group: 'Greeting', question: 'Hi, tell me about Rajat’s skills', sources: ['languages', 'project-2', 'project-1'], check: /^Hi!.*React.*Python/ },
+  { group: 'Courtesy', question: 'Thank you!', sources: [], check: /You’re welcome/ },
+  { group: 'Multiple topics', question: 'What did Rajat build with AI? What is his education?', sources: ['applied-ai', 'education'], check: /AI Spend Audit[\s\S]*Galgotias University/ },
+  { group: 'Hinglish', question: 'RAJAT KE BAARE MEIN BTAO', sources: ['profile'], check: /Rajat Yadav.*Greater Noida/ },
+  { group: 'Skills', question: "Tell me about Rajat's skill?", sources: ['languages', 'project-2', 'project-1'], check: /React.*TypeScript.*Python/ },
   { group: 'Languages', question: 'What programming languages has Rajat used?', sources: ['languages'], check: /JavaScript.*TypeScript.*Python.*SQL/ },
   { group: 'Hinglish', question: 'Rajat ne Python kahan use kiya?', sources: ['project-2'], check: /Python.*LeadFlow Pro/ },
   { group: 'Hinglish', question: 'Rajat ki padhai kahan hui?', sources: ['education'], check: /Galgotias University/ },

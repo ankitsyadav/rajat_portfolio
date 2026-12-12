@@ -88,6 +88,7 @@ export const experience = [
     role: 'Full Stack Developer',
     location: 'Noida, India',
     period: 'Jan 2025 – Present',
+    startDate: '2025-01-01',
     highlights: [
       'Translated Figma designs into responsive e-commerce and CRM interfaces using React.js, Next.js, TypeScript, and Tailwind CSS.',
       'Built 15+ reusable components, including tables, forms, modals, and dashboard widgets, contributing to approximately 30% faster new-page development.',

@@ -1,7 +1,41 @@
+import { useEffect, useState } from 'react';
 import { depthInteraction } from '../components/depthInteraction';
-import { personalInfo } from '../data/portfolio';
+import { experience, personalInfo } from '../data/portfolio';
+
+const indiaDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+});
+
+function getExperienceDuration() {
+  const [startYear, startMonth, startDay] = experience[0].startDate.split('-').map(Number);
+  const [day, month, year] = indiaDate.format(new Date()).split('/').map(Number);
+  const completedMonths = Math.max(0, (year - startYear) * 12 + month - startMonth - Number(day < startDay));
+  const years = Math.floor(completedMonths / 12);
+  const months = completedMonths % 12;
+  const yearLabel = years === 1 ? 'year' : 'years';
+  const monthLabel = months === 1 ? 'month' : 'months';
+
+  if (!years) return `${months} ${monthLabel}`;
+  if (!months) return `${years} ${yearLabel}`;
+  return `${years} ${yearLabel} ${months} ${monthLabel}`;
+}
 
 export function AboutSection() {
+  const [duration, setDuration] = useState(getExperienceDuration);
+
+  useEffect(() => {
+    const refresh = () => setDuration(getExperienceDuration());
+    const timer = window.setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
   return (
     <section id="about" className="section about" tabIndex={-1} aria-labelledby="about-title">
       <div className="container about-layout">
@@ -17,8 +51,8 @@ export function AboutSection() {
         <div className="about-story">
           <h2 id="about-title">About me</h2>
           <div className="about-copy">
-            <p>I started in business analytics, where I investigated customer churn and built dashboards at Stanza Living. At SDLC Corp, I turned Figma designs into responsive e-commerce and CRM interfaces and integrated the APIs behind them.</p>
-            <p>That mix of analytics and full-stack work shows up in my AI projects. AI Spend Audit uses model recommendations to help teams review spending, and AI Resume Optimizer compares resumes with job descriptions.</p>
+            <p>I’m a full-stack developer with <strong>{duration}</strong> of experience. At SDLC Corp, I build responsive e-commerce and CRM interfaces from Figma designs and integrate REST APIs for features like authentication and role-based access.</p>
+            <p>My background in business analytics includes analyzing customer churn and building dashboards at Stanza Living. I bring that experience into the AI tools I build, from helping teams review software spend with AI Spend Audit to comparing resumes with job descriptions in AI Resume Optimizer.</p>
           </div>
           <div className="actions about-actions">
             <a className="button button-primary" href="#experience">See my experience</a>

@@ -5,14 +5,16 @@ import { findProfileAnswer, profileSources } from '../data/profileKnowledge';
 const suggestions = [
   { label: 'AI projects', question: 'What has Rajat built with AI?' },
   { label: 'Programming languages', question: 'What languages has Rajat used?' },
-  { label: 'Python experience', question: 'Where did Rajat use Python?' },
-  { label: 'Experience at SDLC Corp', question: 'What did Rajat do at SDLC Corp?' },
+  { label: 'Skills with examples', question: 'Can you show evidence of Rajat’s skills?' },
+  { label: 'Career journey', question: 'What is Rajat’s career journey?' },
 ];
 
 export function ProfileAssistant() {
   const assistantRef = useRef(null);
   const inputId = useId();
   const historyRef = useRef(null);
+  const inputRef = useRef(null);
+  const activeRequest = useRef(null);
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState([]);
   const [pending, setPending] = useState(false);
@@ -20,7 +22,9 @@ export function ProfileAssistant() {
 
   async function ask(value) {
     const prompt = value.trim();
-    if (!prompt || pending) return;
+    if (!prompt || activeRequest.current) return;
+    const request = new AbortController();
+    activeRequest.current = request;
     const previousQuestion = turns.at(-1)?.question ?? '';
     const answer = findProfileAnswer(prompt, previousQuestion);
     setQuestion('');
@@ -31,16 +35,27 @@ export function ProfileAssistant() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: prompt, previousQuestion }),
-        signal: AbortSignal.timeout(11500),
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(11500)]),
       });
       const reply = response.ok ? await response.json() : null;
-      finish(typeof reply?.answer === 'string' && Array.isArray(reply.sourceIds) ? reply : answer);
+      finish(request, typeof reply?.answer === 'string' && Array.isArray(reply.sourceIds) ? reply : answer);
     } catch {
-      finish(answer);
+      finish(request, answer);
     }
   }
 
-  function finish(reply) {
+  function startNewChat() {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+    setQuestion('');
+    setTurns([]);
+    setPending(false);
+    inputRef.current?.focus();
+  }
+
+  function finish(request, reply) {
+    if (activeRequest.current !== request) return;
+    activeRequest.current = null;
     setTurns((history) => history.map((turn, index) => index === history.length - 1 ? { ...turn, reply } : turn));
     setPending(false);
     requestAnimationFrame(() => {
@@ -77,6 +92,9 @@ export function ProfileAssistant() {
               <h2 id="assistant-title">Ask Rajat AI</h2>
               <p>Portfolio assistant</p>
             </div>
+            {!messageMode && turns.length > 0 && (
+              <button type="button" className="assistant-reset" aria-label="New chat" title="New chat" onClick={startNewChat}>↻</button>
+            )}
             <button type="button" className="assistant-close" aria-label="Close assistant" onClick={() => assistantRef.current.close()}>×</button>
           </header>
           <div className="assistant-switch" role="group" aria-label="Contact options">
@@ -121,7 +139,7 @@ export function ProfileAssistant() {
             )}
             {turns.length === 0 && (
               <div className="assistant-start">
-                <p>What would you like to know about Rajat?</p>
+                <p>Hi! What would you like to know about Rajat?</p>
                 <div className="assistant-prompts" aria-label="Suggested questions">
                   {suggestions.map(({ label, question: suggestion }) => (
                     <button type="button" key={suggestion} onClick={() => ask(suggestion)}>
@@ -136,7 +154,7 @@ export function ProfileAssistant() {
           <div className="assistant-composer" hidden={messageMode}>
             <form className="assistant-form" onSubmit={(event) => { event.preventDefault(); ask(question); }}>
               <label className="visually-hidden" htmlFor={inputId}>Ask about Rajat</label>
-              <input id={inputId} placeholder="Ask about Rajat…" maxLength={320} value={question} onChange={(event) => setQuestion(event.target.value)} />
+              <input ref={inputRef} id={inputId} placeholder="Ask about Rajat…" maxLength={320} value={question} onChange={(event) => setQuestion(event.target.value)} />
               <button type="submit" aria-label="Send question" disabled={!question.trim() || pending}>↑</button>
             </form>
           </div>

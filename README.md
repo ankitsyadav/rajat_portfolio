@@ -35,4 +35,4 @@ The local evaluation command checks expected facts, cited sources, follow-ups, a
 
 Vite serves the same assistant endpoint during local development. For generated replies locally, put `OPENROUTER_API_KEY` in the ignored `.env.local` file and restart Vite. Set the same variable in Vercel for deployment.
 
-`Message Rajat` uses the configured EmailJS service, template, and public key (`VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, and `VITE_EMAILJS_PUBLIC_KEY`). Keep the template recipient fixed to the portfolio owner, use `{{reply_to}}` for replies, and include `{{message}}` in the body. Set these variables on Vercel before building to enable direct delivery there. With no EmailJS configuration, the form submits through FormSubmit. Its first submission triggers a one-time activation email to the portfolio inbox. Confirm that email to receive submissions. The separate Email link opens the visitor’s email app.
+`Message Rajat` provides links to WhatsApp, LinkedIn, Instagram, and Email.
