@@ -5,9 +5,25 @@ export const personalInfo = {
   phone: '+91-9837837902',
   location: 'Greater Noida, Uttar Pradesh, India',
   linkedin: 'https://www.linkedin.com/in/rajatydv2930',
+  instagram: 'https://www.instagram.com/r.ajat_ydv/',
   github: 'https://github.com/rajatydv001',
   resume: '/Rajat_resume.pdf',
   resumeFilename: 'Rajat_Yadav_Full_Stack_Developer_Resume.pdf',
+};
+
+export const resumeOptimizer = {
+  title: 'AI Resume Optimizer',
+  demoLink: 'https://ai-resume-optimizer-hazel.vercel.app/',
+  summary: 'An AI-assisted workflow for comparing a resume against a job description, reviewing ATS feedback, and exporting revisions.',
+  implementation: 'I used OpenRouter for model access, Next.js for the application, and Prisma with PostgreSQL to store resume versions and analysis history.',
+};
+
+export const currentProject = {
+  title: 'DineFlow',
+  status: 'Currently building',
+  summary: 'I’m building a QR ordering platform for restaurants. Guests will be able to scan a code at their table to browse the menu and place an order.',
+  scope: 'The restaurant workflow covers the kitchen order queue, table management, and billing.',
+  githubLink: 'https://github.com/rajatydv001/DineFlow',
 };
 
 export const projects = [
@@ -93,14 +109,15 @@ export const experience = [
 ];
 
 export const education = [
-  { degree: 'MBA / PGDM, Business Strategy', period: '2023 – 2025', detail: 'CGPA 7.4/10' },
-  { degree: 'BBA, Marketing', period: '2020 – 2023' },
+  { degree: 'MBA – Business Analytics', period: '2023 – 2025', detail: 'CGPA 6.73/10' },
+  { degree: 'BBA – Marketing', period: '2020 – 2023' },
 ];
 
 export const stackCategories = [
   { title: 'Frontend', items: 'React.js, Next.js, TypeScript, JavaScript, HTML5, CSS3, Tailwind CSS, Redux Toolkit, Context API, Hooks, App Router, SSR, SSG, ISR' },
   { title: 'Backend and data', items: 'Node.js, Express.js, Python, Flask, REST APIs, SQL, PostgreSQL, MongoDB, Prisma, NextAuth.js, JWT, OAuth, RBAC' },
-  { title: 'AI and payments', items: 'OpenAI API, AI recommendations, Stripe API, subscriptions, webhooks' },
+  { title: 'AI engineering', items: 'Claude Code, MCP toolchains, agent-driven development, context engineering, OpenAI API, AI recommendations' },
+  { title: 'Payments', items: 'Stripe API, subscriptions, webhooks' },
   { title: 'Engineering', items: 'API design, HLD and LLD fundamentals, scalability, caching, rate limiting, SOLID' },
   { title: 'Testing and delivery', items: 'Jest, React Testing Library, Postman, Git, GitHub, Vite, ESLint, CI/CD, Vercel, Agile/Scrum' },
 ];
@@ -108,6 +125,7 @@ export const stackCategories = [
 export const certificates = [
   {
     title: 'Full Stack Developer Course',
+    description: 'Learned how front-end interfaces and back-end services work together in a web application.',
     issuer: 'Simplilearn SkillUp',
     category: 'Full Stack Development',
     credentialId: '10691420',
@@ -115,24 +133,28 @@ export const certificates = [
   },
   {
     title: 'Namaste JavaScript',
+    description: 'Learned how JavaScript executes code, including scope, closures, the event loop, and promises.',
     issuer: 'NamasteDev.com',
     category: 'JavaScript',
     credentialId: '6B9EEF551956E7E863C168E684B',
   },
   {
     title: 'Namaste React',
+    description: 'Learned to build reusable components, manage state with hooks and Redux, and test interfaces with React Testing Library.',
     issuer: 'NamasteDev.com',
     category: 'React.js',
     credentialId: '6B9EEF551956E7E863C168E61D5',
   },
   {
     title: 'Getting Started with NodeJS',
+    description: 'Learned how to run JavaScript on the server and organize Node.js code into modules.',
     issuer: 'Simplilearn',
     category: 'Node.js',
     credentialId: '10690783',
   },
   {
     title: 'JavaScript Essential Training',
+    description: 'Practiced using functions, arrays, and objects, and learned to make web pages interactive through the DOM.',
     issuer: 'LinkedIn Learning',
     category: 'JavaScript',
     date: 'February 2026',
@@ -140,6 +162,7 @@ export const certificates = [
   },
   {
     title: 'Learning Git and GitHub',
+    description: 'Learned to track changes with commits, manage branches, and collaborate through pull requests on GitHub.',
     issuer: 'LinkedIn Learning',
     category: 'Git / GitHub',
     date: 'February 2026',

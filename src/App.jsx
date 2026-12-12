@@ -1,4 +1,6 @@
 import './styles/main.css';
+import { useEffect, useRef, useState } from 'react';
+import { ProfileAssistant } from './components/ProfileAssistant';
 import { Navigation } from './components/Navigation';
 import { HeroSection } from './sections/HeroSection';
 import { AboutSection } from './sections/AboutSection';
@@ -7,9 +9,24 @@ import { ExperienceSection } from './sections/ExperienceSection';
 import { StackSection } from './sections/StackSection';
 import { CertificationsSection } from './sections/CertificationsSection';
 import { ContactSection } from './sections/ContactSection';
-import { personalInfo } from './data/portfolio';
 
 export default function App() {
+  const pageEnd = useRef(null);
+  const [atBottom, setAtBottom] = useState(false);
+
+  useEffect(() => {
+    function updateBottom() {
+      setAtBottom(pageEnd.current.getBoundingClientRect().bottom <= window.innerHeight + 1);
+    }
+    updateBottom();
+    window.addEventListener('scroll', updateBottom, { passive: true });
+    window.addEventListener('resize', updateBottom);
+    return () => {
+      window.removeEventListener('scroll', updateBottom);
+      window.removeEventListener('resize', updateBottom);
+    };
+  }, []);
+
   return (
     <>
       <div className="scroll-progress" aria-hidden="true" />
@@ -24,17 +41,14 @@ export default function App() {
         <CertificationsSection />
         <ContactSection />
       </main>
-      <footer className="site-footer">
+      <footer ref={pageEnd} className="site-footer">
         <div className="container footer-layout">
-          <span>{personalInfo.name}</span>
-          <div className="actions footer-links">
-            <a href={personalInfo.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href={`mailto:${personalInfo.email}`}>Email</a>
-            <a href="#home">Back to top <span aria-hidden="true">↑</span></a>
-          </div>
+          <a className="footer-top" href="#home" aria-label="Back to top" hidden={!atBottom}>
+            <span aria-hidden="true">↑</span>
+          </a>
         </div>
       </footer>
+      <ProfileAssistant />
     </>
   );
 }

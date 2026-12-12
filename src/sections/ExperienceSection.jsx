@@ -4,7 +4,7 @@ export function ExperienceSection() {
   return (
     <section id="experience" className="section container split-layout" tabIndex={-1} aria-labelledby="experience-title">
       <h2 id="experience-title">Experience</h2>
-      <div className="record-list">
+      <div className="record-list experience-timeline">
         {experience.map((job) => (
           <article className="record" key={job.company}>
             <p className="eyebrow">{job.period} / {job.location}</p>
@@ -13,7 +13,7 @@ export function ExperienceSection() {
             <ul>{job.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
           </article>
         ))}
-        <div className="record">
+        <div className="record" id="education">
           <h3>Education</h3>
           <p className="record-role">Galgotias University</p>
           <dl className="education">
