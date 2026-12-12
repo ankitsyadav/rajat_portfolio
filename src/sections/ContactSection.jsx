@@ -1,3 +1,4 @@
+import { ResumeDownload } from '../components/ResumeDownload';
 import { personalInfo } from '../data/portfolio';
 
 export function ContactSection() {
@@ -6,7 +7,7 @@ export function ContactSection() {
       <div className="container contact-layout">
         <div>
           <h2 id="contact-title">Get in touch</h2>
-          <p>I’m open to full stack, frontend, and software engineering roles.</p>
+          <p>I’m open to AI Engineer and full stack software engineering roles and available for freelance projects.</p>
           <a className="email-link" href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a>
         </div>
         <div className="contact-details">
@@ -16,7 +17,7 @@ export function ContactSection() {
             <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
             <a href={personalInfo.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
           </div>
-          <a className="button button-outline" href={personalInfo.resume} download={personalInfo.resumeFilename}>Download résumé</a>
+          <ResumeDownload />
         </div>
       </div>
     </section>

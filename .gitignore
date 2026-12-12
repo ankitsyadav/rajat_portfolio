@@ -11,6 +11,9 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*
@@ -23,3 +26,6 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Original image generation output; optimized site assets live in public.
+generated_images/

@@ -8,7 +8,11 @@ export function CertificationsSection() {
         {certificates.map((certificate) => (
           <details className="credential" key={certificate.credentialId}>
             <summary>
-              <span><strong>{certificate.title}</strong><small>{certificate.issuer}</small></span>
+              <span>
+                <strong>{certificate.title}</strong>
+                <small>{certificate.issuer}</small>
+                <span className="credential-description">{certificate.description}</span>
+              </span>
               <span className="credential-icon" aria-hidden="true" />
             </summary>
             <p>Credential ID <span>{certificate.credentialId}</span></p>
