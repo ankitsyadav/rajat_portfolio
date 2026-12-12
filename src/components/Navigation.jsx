@@ -14,6 +14,7 @@ export function Navigation() {
   const [active, setActive] = useState('home');
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
+  const nav = useRef(null);
 
   useEffect(() => {
     const updateCurrentSection = () => {
@@ -43,6 +44,15 @@ export function Navigation() {
     return () => desktop.removeEventListener('change', closeOnDesktop);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const dismissOutside = (event) => {
+      if (!nav.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    return () => document.removeEventListener('pointerdown', dismissOutside);
+  }, [open]);
+
   function closeOnEscape(event) {
     if (event.key === 'Escape' && open) {
       setOpen(false);
@@ -52,7 +62,7 @@ export function Navigation() {
 
   return (
     <header className="site-header">
-      <nav className="container nav-layout" aria-label="Main navigation" onKeyDown={closeOnEscape}>
+      <nav ref={nav} className="container nav-layout" aria-label="Main navigation" onKeyDown={closeOnEscape}>
         <a className="brand" href="#home" onClick={() => setOpen(false)}>
           <span aria-hidden="true">RY</span> Rajat Yadav
         </a>
@@ -60,12 +70,17 @@ export function Navigation() {
           className="menu-toggle"
           type="button"
           ref={toggle}
+          aria-label={open ? 'Close navigation' : 'Menu'}
           aria-expanded={open}
           aria-controls="site-links"
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Close' : 'Menu'}
+          <span className="menu-toggle-icon" aria-hidden="true" />
         </button>
+        <div className="nav-backdrop" aria-hidden="true" data-open={open} onClick={() => {
+          setOpen(false);
+          toggle.current?.focus();
+        }} />
         <ul id="site-links" className="nav-links" data-open={open}>
           {links.map(([id, label]) => (
             <li key={id}>
